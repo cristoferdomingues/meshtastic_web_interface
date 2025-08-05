@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>LoRa Web Interface</title>
+</head>
+<body>
+    <h1>📡 Painel Meshtastic</h1>
+    
+    <div style="background: #f0f8ff; padding: 10px; margin: 10px 0; border-radius: 5px;">
+        📡 <strong>Canal Ativo:</strong> {{ canal_atual }} 
+        {% if canal_atual == 0 %}(Canal Principal){% else %}(Canal Secundário){% endif %}
+    </div>
+
+    <h2>🔧 Configurações</h2>
+    <form method="POST" action="/mudar_canal" style="margin-bottom: 20px;">
+        <label>Mudar Canal:
+            <select name="canal">
+                {% for i in range(8) %}
+                    <option value="{{ i }}" {% if i == canal_atual %}selected{% endif %}>
+                        Canal {{ i }}{% if i == 0 %} (Principal){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Mudar Canal</button>
+    </form>
+
+    <h2>📤 Enviar Comando</h2>
+    <form method="POST" action="/enviar">
+        <label>Evento:
+            <select name="evento">
+                <option value="porta_aberta">Porta Aberta</option>
+                <option value="luz_on">Ligar Luz</option>
+                <option value="alerta">Alerta</option>
+            </select>
+        </label>
+        <br>
+        <label>Cômodo (opcional): <input type="text" name="comodo"></label>
+        <br>
+        <button type="submit">Enviar</button>
+    </form>
+
+    <h2>📨 Mensagens Recentes (Canal {{ canal_atual }})</h2>
+    {% if mensagens %}
+        <ul>
+            {% for msg in mensagens %}
+                <li style="margin-bottom: 10px; padding: 8px; background: #f9f9f9; border-radius: 3px;">
+                    {% if msg.evento %}
+                        <strong>🎯 {{ msg.evento }}</strong>
+                        {% if msg.dados %} — 📋 {{ msg.dados }}{% endif %}
+                    {% elif msg.texto %}
+                        💬 <strong>Texto:</strong> {{ msg.texto }}
+                        {% if msg.canal %} <em>(Canal {{ msg.canal }})</em>{% endif %}
+                    {% else %}
+                        📝 {{ msg }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="color: #666; font-style: italic;">Nenhuma mensagem recebida ainda no canal {{ canal_atual }}.</p>
+    {% endif %}
+</body>
+</html>
